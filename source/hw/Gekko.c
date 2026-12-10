@@ -21,6 +21,7 @@
  */ 
 
 #include <stdlib.h>
+#include <unistd.h>
 #include <ogcsys.h>
 #include <gctypes.h>
 #include <gccore.h>
@@ -31,7 +32,7 @@
 lwp_t light_thread = LWP_THREAD_NULL;
 
 void *light_loop();
-bool light_on = false;
+volatile bool light_on = false;
 u8 light_level = 0;
 
 struct timespec light_timeon;
@@ -90,6 +91,37 @@ void wiiLightSetLevel(int level)
  */
 void *light_loop()
 {
-    wiiLightOn();
+    int brightness = 0;
+    int direction = 1;
+
+    wiiLightOff();
+
+    // Ignore loading screens shorter than 500ms
+    for(int i = 0; i < 50 && light_on; i++)
+        usleep(10000);
+
+    // Smooth brightness animation
+    while(light_on)
+    {
+        if(brightness > 0)
+        {
+            wiiLightOn();
+            usleep(brightness * 100);
+        }
+
+        wiiLightOff();
+
+        if(brightness < 100 && light_on)
+            usleep((100 - brightness) * 100);
+
+        brightness += direction;
+
+        if(brightness >= 100)
+            direction = -1;
+        else if(brightness <= 0)
+            direction = 1;
+    }
+
+    wiiLightOff();
     return NULL;
 }
