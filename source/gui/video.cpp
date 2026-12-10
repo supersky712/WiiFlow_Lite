@@ -570,8 +570,8 @@ void CVideo::waitMessage(const vector<TexData> &tex, float delay)// start wait i
 	{
 		m_WaitThreadRunning = true;
 		/* changing light */
-		//wiiLightSetLevel(0);
-		//wiiLightStartThread();// start thread in gekko.c that pulses the wii disc slot light on and off
+		wiiLightSetLevel(0);
+		wiiLightStartThread();// start thread in gekko.c that pulses the wii disc slot light on and off
 		/* onscreen animation */
 		m_showWaitMessage = true;// start wait images thread to animate them
 		LWP_CreateThread(&waitThread, _showWaitMessages, this, waitMessageStack, waitMessageStackSize, LWP_PRIO_HIGHEST);
@@ -643,7 +643,7 @@ void CVideo::hideWaitMessage()// stop wait images thread and wii disc slot light
 			usleep(50);
 		LWP_JoinThread(waitThread, NULL);
 		/* end light thread */
-		//wiiLightEndThread();
+		wiiLightEndThread();
 		m_WaitThreadRunning = false;
 	}
 	waitThread = LWP_THREAD_NULL;
